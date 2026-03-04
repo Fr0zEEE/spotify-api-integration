@@ -55,7 +55,24 @@ app.get('/callback', async (req, res) => {
     }
     accessToken = data.access_token
     refreshToken = data.refresh_token
-    res.send('Token Received!')
+    
+    // Get UserID
+    const userResponse = await fetch("https://api.spotify.com/v1/me", {
+    headers: {
+        "Authorization": "Bearer " + accessToken
+    }
+    })
+
+    const userData = await userResponse.json()
+
+    console.log(userData)
+    const allowedUserId = process.env.ALLOWED_SPOTIFY_ID
+
+    if (userData.id !== allowedUserId) {
+        console.log("Unauthorized user tried to login:", userData.id)
+        return res.status(403).send("You are not allowed to use this application")
+    }
+    res.redirect('https://davidkirakosian.com')
 })
 
 app.post('/refresh', async (req, res) => {
